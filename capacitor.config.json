@@ -1,0 +1,8 @@
+{
+  "appId": "com.daybook.diary",
+  "appName": "Daybook",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#f4efe8"
+  }
+}
