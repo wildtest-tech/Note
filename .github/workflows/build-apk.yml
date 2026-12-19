@@ -91,18 +91,57 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
-      - name: Prepare APK
+      - name: Restore release keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > /tmp/daybook-release.keystore
+            echo "KEYSTORE_PRESENT=true" >> "$GITHUB_ENV"
+            echo "Keystore restored."
+          else
+            echo "KEYSTORE_PRESENT=false" >> "$GITHUB_ENV"
+            echo "No ANDROID_KEYSTORE_BASE64 secret; APK will be debug-signed (not update-compatible)."
+          fi
+
+      - name: Sign APK with release key
+        if: env.KEYSTORE_PRESENT == 'true'
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          BUILD_TOOLS=$(ls -1 "$SDK_DIR/build-tools" | sort -V | tail -n 1)
+          ZIPALIGN="$SDK_DIR/build-tools/$BUILD_TOOLS/zipalign"
+          APKSIGNER="$SDK_DIR/build-tools/$BUILD_TOOLS/apksigner"
+          echo "Using build-tools $BUILD_TOOLS"
+          mkdir -p dist
+          "$ZIPALIGN" -v -p 4 android/app/build/outputs/apk/debug/app-debug.apk dist/daybook-aligned.apk
+          "$APKSIGNER" sign \
+            --ks /tmp/daybook-release.keystore \
+            --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --ks-pass "pass:$ANDROID_KEYSTORE_PASSWORD" \
+            --key-pass "pass:$ANDROID_KEY_PASSWORD" \
+            --out dist/daybook-v1.1.2.apk \
+            dist/daybook-aligned.apk
+          "$APKSIGNER" verify --print-certs dist/daybook-v1.1.2.apk
+          cp dist/daybook-v1.1.2.apk dist/daybook-debug.apk
+          ls -lh dist/
+
+      - name: Prepare APK (debug-signed fallback)
+        if: env.KEYSTORE_PRESENT != 'true'
         run: |
           mkdir -p dist
-          cp android/app/build/outputs/apk/debug/app-debug.apk dist/daybook-v1.1.1-debug.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/daybook-v1.1.2.apk
           cp android/app/build/outputs/apk/debug/app-debug.apk dist/daybook-debug.apk
           ls -lh dist/
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: daybook-v1.1.0-debug-apk
-          path: dist/daybook-v1.1.1-debug.apk
+          name: daybook-v1.1.2-apk
+          path: dist/daybook-v1.1.2.apk
           retention-days: 30
 
       - name: Publish APK to GitHub Release
@@ -110,14 +149,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="latest-apk"
-          TITLE="Daybook v1.1.1 (latest)"
+          TITLE="Daybook v1.1.2 (latest)"
           NOTES=$(cat <<'NOTES'
-          Automated debug APK build (v1.1.1) from commit ${GITHUB_SHA}.
+          Automated APK build (v1.1.2) from commit ${GITHUB_SHA}.
 
-          What's new in v1.1.1:
-          - Fixed old icon flashing briefly on app launch (splash now matches the new icon)
-          - New clean book launcher icon
-          - In-app "What's new" update notice
+          What's new in v1.1.2:
+          - Signed with a consistent release key so updates install over the previous version (no uninstall needed)
+          - Fixed old icon flash on app launch
+          - Clean book launcher icon + in-app update notice
 
           Download: daybook-debug.apk (below)
           NOTES
