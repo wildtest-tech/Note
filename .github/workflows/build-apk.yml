@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     name: Build Daybook APK
@@ -59,9 +62,29 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
+      - name: Prepare APK
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/daybook-debug.apk
+          ls -lh dist/
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: daybook-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: dist/daybook-debug.apk
           retention-days: 30
+
+      - name: Publish APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="latest-apk"
+          TITLE="Daybook APK (latest)"
+          NOTES="Automated debug APK build from commit ${GITHUB_SHA}. Download daybook-debug.apk below."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/daybook-debug.apk --clobber
+            gh release edit "$TAG" --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA"
+          else
+            gh release create "$TAG" dist/daybook-debug.apk --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA" --latest=false
+          fi
