@@ -79,8 +79,8 @@ jobs:
           # Bump versionName/versionCode
           APP_BUILD="android/app/build.gradle"
           if [ -f "$APP_BUILD" ]; then
-            sed -i 's/versionCode [0-9]\+/versionCode 3/' "$APP_BUILD"
-            sed -i 's/versionName "[^"]\+"/versionName "1.1.1"/' "$APP_BUILD"
+            sed -i 's/versionCode [0-9]\+/versionCode 4/' "$APP_BUILD"
+            sed -i 's/versionName "[^"]\+"/versionName "1.1.2"/' "$APP_BUILD"
             echo "Version updated:"
             grep -n "versionCode\|versionName" "$APP_BUILD" | head -5
           fi
@@ -124,8 +124,8 @@ jobs:
           )
           NOTES=$(echo "$NOTES" | sed "s/\${GITHUB_SHA}/${GITHUB_SHA}/g")
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/daybook-debug.apk dist/daybook-v1.1.1-debug.apk --clobber
+            gh release upload "$TAG" dist/daybook-debug.apk dist/daybook-v1.1.2.apk --clobber
             gh release edit "$TAG" --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA"
           else
-            gh release create "$TAG" dist/daybook-debug.apk dist/daybook-v1.1.1-debug.apk --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA" --latest=false
+            gh release create "$TAG" dist/daybook-debug.apk dist/daybook-v1.1.2.apk --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA" --latest=false
           fi
