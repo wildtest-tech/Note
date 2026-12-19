@@ -2,8 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#f4efe8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Daybook — Personal Diary & Notes</title>
   <style>
     :root {
@@ -79,7 +78,7 @@
       color: var(--text);
       line-height: 1.5;
       font-size: 14px;
-      padding-bottom: max(40px, env(safe-area-inset-bottom));
+      padding-bottom: 40px;
     }
 
     button, input, textarea {
@@ -96,11 +95,7 @@
     .app {
       max-width: 720px;
       margin: 0 auto;
-      padding:
-        max(14px, env(safe-area-inset-top))
-        max(14px, env(safe-area-inset-right))
-        max(28px, env(safe-area-inset-bottom))
-        max(14px, env(safe-area-inset-left));
+      padding: 14px 14px 28px;
     }
 
     .hidden {
@@ -653,6 +648,7 @@
 
     /* ===============================
        FULL-PAGE NOTEBOOK EDITOR VIEW
+       (Normal flow — never collapses!)
        =============================== */
     .page-topbar {
       display: flex;
@@ -903,7 +899,7 @@
       position: fixed;
       left: 14px;
       right: 14px;
-      bottom: max(14px, env(safe-area-inset-bottom));
+      bottom: 14px;
       max-width: 420px;
       margin: 0 auto;
       display: flex;
@@ -1066,7 +1062,7 @@
 
       <div class="backup-card">
         <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px">
-          Your diary is saved automatically on this device. Switch between JSON backup or readable plain text below.
+          Your diary is saved automatically in this browser's local storage. Switch between JSON backup or readable plain text below.
         </p>
         <div class="chips-bar" style="margin-bottom:10px">
           <button class="chip active" id="bk-tab-json" type="button">JSON Backup</button>
@@ -1252,8 +1248,6 @@
         theme = t;
         document.documentElement.setAttribute("data-theme", t);
         try { localStorage.setItem(THEME_KEY, t); } catch {}
-        const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute("content", t === "dark" ? "#111217" : "#f4efe8");
         document.getElementById("btn-theme").innerHTML = t === "dark"
           ? `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`
           : `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
@@ -1276,7 +1270,7 @@
 
       // --- State ---
       let entries = loadEntries();
-      let activeView = "timeline";
+      let activeView = "timeline"; // timeline | calendar
       let searchQuery = "";
       let favOnly = false;
       let moodFilter = "all";
@@ -1671,6 +1665,7 @@
         updateEditorDateHeading();
         updateEditorCounts();
         showPage("editor");
+        // Size textarea after becoming visible
         requestAnimationFrame(autoResizeTextarea);
       }
 
@@ -1740,6 +1735,7 @@
         openEditor({ defaultDate: activeView === "calendar" ? selectedCalDate : offsetDateKey(0) });
       });
 
+      // Editor events
       document.getElementById("ed-back").addEventListener("click", closeEditor);
       document.getElementById("ed-done").addEventListener("click", () => {
         closeEditor();
@@ -1772,6 +1768,7 @@
         el.addEventListener("change", scheduleEditorSave);
       });
 
+      // Backup events
       document.getElementById("bk-back").addEventListener("click", () => {
         renderHome();
         showPage("home");
@@ -1843,6 +1840,7 @@
         });
       });
 
+      // Search & delegated home clicks
       const searchInput = document.getElementById("search-input");
       const searchClear = document.getElementById("search-clear");
 
