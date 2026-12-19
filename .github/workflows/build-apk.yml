@@ -56,7 +56,7 @@ jobs:
           fi
           pnpm exec cap sync android
 
-      - name: Apply app icon and version
+      - name: Apply app icon, splash, and version
         run: |
           # Copy custom launcher icons
           if [ -d "android-icon" ]; then
@@ -67,11 +67,20 @@ jobs:
             done
             echo "Icons copied."
           fi
+          # Copy custom splash screens (fixes old icon flash on launch)
+          if [ -d "android-icon/splash" ]; then
+            for d in android-icon/splash/drawable*; do
+              name=$(basename "$d")
+              mkdir -p "android/app/src/main/res/$name"
+              cp "$d"/* "android/app/src/main/res/$name/"
+            done
+            echo "Splash screens copied."
+          fi
           # Bump versionName/versionCode
           APP_BUILD="android/app/build.gradle"
           if [ -f "$APP_BUILD" ]; then
-            sed -i 's/versionCode [0-9]\+/versionCode 2/' "$APP_BUILD"
-            sed -i 's/versionName "[^"]\+"/versionName "1.1.0"/' "$APP_BUILD"
+            sed -i 's/versionCode [0-9]\+/versionCode 3/' "$APP_BUILD"
+            sed -i 's/versionName "[^"]\+"/versionName "1.1.1"/' "$APP_BUILD"
             echo "Version updated:"
             grep -n "versionCode\|versionName" "$APP_BUILD" | head -5
           fi
@@ -85,7 +94,7 @@ jobs:
       - name: Prepare APK
         run: |
           mkdir -p dist
-          cp android/app/build/outputs/apk/debug/app-debug.apk dist/daybook-v1.1.0-debug.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/daybook-v1.1.1-debug.apk
           cp android/app/build/outputs/apk/debug/app-debug.apk dist/daybook-debug.apk
           ls -lh dist/
 
@@ -93,7 +102,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: daybook-v1.1.0-debug-apk
-          path: dist/daybook-v1.1.0-debug.apk
+          path: dist/daybook-v1.1.1-debug.apk
           retention-days: 30
 
       - name: Publish APK to GitHub Release
@@ -101,22 +110,22 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="latest-apk"
-          TITLE="Daybook v1.1.0 (latest)"
+          TITLE="Daybook v1.1.1 (latest)"
           NOTES=$(cat <<'NOTES'
-          Automated debug APK build (v1.1.0) from commit ${GITHUB_SHA}.
+          Automated debug APK build (v1.1.1) from commit ${GITHUB_SHA}.
 
-          What's new in v1.1.0:
+          What's new in v1.1.1:
+          - Fixed old icon flashing briefly on app launch (splash now matches the new icon)
           - New clean book launcher icon
-          - In-app "What's new" update notice so you know when you're on the latest version
-          - Small UI polish
+          - In-app "What's new" update notice
 
           Download: daybook-debug.apk (below)
           NOTES
           )
           NOTES=$(echo "$NOTES" | sed "s/\${GITHUB_SHA}/${GITHUB_SHA}/g")
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/daybook-debug.apk dist/daybook-v1.1.0-debug.apk --clobber
+            gh release upload "$TAG" dist/daybook-debug.apk dist/daybook-v1.1.1-debug.apk --clobber
             gh release edit "$TAG" --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA"
           else
-            gh release create "$TAG" dist/daybook-debug.apk dist/daybook-v1.1.0-debug.apk --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA" --latest=false
+            gh release create "$TAG" dist/daybook-debug.apk dist/daybook-v1.1.1-debug.apk --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA" --latest=false
           fi
