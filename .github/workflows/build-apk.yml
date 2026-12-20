@@ -79,8 +79,8 @@ jobs:
           # Bump versionName/versionCode
           APP_BUILD="android/app/build.gradle"
           if [ -f "$APP_BUILD" ]; then
-            sed -i 's/versionCode [0-9]\+/versionCode 4/' "$APP_BUILD"
-            sed -i 's/versionName "[^"]\+"/versionName "1.1.2"/' "$APP_BUILD"
+            sed -i 's/versionCode [0-9]\+/versionCode 5/' "$APP_BUILD"
+            sed -i 's/versionName "[^"]\+"/versionName "1.1.3"/' "$APP_BUILD"
             echo "Version updated:"
             grep -n "versionCode\|versionName" "$APP_BUILD" | head -5
           fi
@@ -89,7 +89,8 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          # Retry once to handle transient Maven Central 429 rate limits
+          ./gradlew assembleDebug --no-daemon || (sleep 25 && ./gradlew assembleDebug --no-daemon)
 
       - name: Restore release keystore
         env:
@@ -123,25 +124,25 @@ jobs:
             --ks-key-alias "$ANDROID_KEY_ALIAS" \
             --ks-pass "pass:$ANDROID_KEYSTORE_PASSWORD" \
             --key-pass "pass:$ANDROID_KEY_PASSWORD" \
-            --out dist/daybook-v1.1.2.apk \
+            --out dist/daybook-v1.1.3.apk \
             dist/daybook-aligned.apk
-          "$APKSIGNER" verify --print-certs dist/daybook-v1.1.2.apk
-          cp dist/daybook-v1.1.2.apk dist/daybook-debug.apk
+          "$APKSIGNER" verify --print-certs dist/daybook-v1.1.3.apk
+          cp dist/daybook-v1.1.3.apk dist/daybook-debug.apk
           ls -lh dist/
 
       - name: Prepare APK (debug-signed fallback)
         if: env.KEYSTORE_PRESENT != 'true'
         run: |
           mkdir -p dist
-          cp android/app/build/outputs/apk/debug/app-debug.apk dist/daybook-v1.1.2.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/daybook-v1.1.3.apk
           cp android/app/build/outputs/apk/debug/app-debug.apk dist/daybook-debug.apk
           ls -lh dist/
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: daybook-v1.1.2-apk
-          path: dist/daybook-v1.1.2.apk
+          name: daybook-v1.1.3-apk
+          path: dist/daybook-v1.1.3.apk
           retention-days: 30
 
       - name: Publish APK to GitHub Release
@@ -149,22 +150,23 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="latest-apk"
-          TITLE="Daybook v1.1.2 (latest)"
+          TITLE="Daybook v1.1.3 (latest)"
           NOTES=$(cat <<'NOTES'
-          Automated APK build (v1.1.2) from commit ${GITHUB_SHA}.
+          Automated APK build (v1.1.3) from commit ${GITHUB_SHA}.
 
-          What's new in v1.1.2:
-          - Signed with a consistent release key so updates install over the previous version (no uninstall needed)
+          What's new in v1.1.3:
+          - 3 beautiful color themes (Sunset, Forest, Moonlight) with matching art
+          - Warm welcome note and privacy reassurance
+          - Smoother writing for long diary entries
           - Fixed old icon flash on app launch
-          - Clean book launcher icon + in-app update notice
 
           Download: daybook-debug.apk (below)
           NOTES
           )
           NOTES=$(echo "$NOTES" | sed "s/\${GITHUB_SHA}/${GITHUB_SHA}/g")
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/daybook-debug.apk dist/daybook-v1.1.2.apk --clobber
+            gh release upload "$TAG" dist/daybook-debug.apk dist/daybook-v1.1.3.apk --clobber
             gh release edit "$TAG" --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA"
           else
-            gh release create "$TAG" dist/daybook-debug.apk dist/daybook-v1.1.2.apk --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA" --latest=false
+            gh release create "$TAG" dist/daybook-debug.apk dist/daybook-v1.1.3.apk --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA" --latest=false
           fi

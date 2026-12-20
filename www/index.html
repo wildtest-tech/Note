@@ -3,10 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#fbf2e6" />
   <title>Daybook — Personal Diary & Notes</title>
   <style>
     :root {
       --bg: #f4efe8;
+      --bg-top: #fbf7f1;
+      --bg-glow: rgba(184, 80, 56, 0.06);
       --surface: #fffdf9;
       --surface-2: #f9f5ee;
       --surface-hover: #efe9df;
@@ -34,10 +37,22 @@
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", Cambria, serif;
       --entry-font: var(--font-serif);
+
+      /* art palette (overridden per theme) */
+      --art-sky-1: #fff6e8;
+      --art-sky-2: #f4efe8;
+      --art-sun: #f2a65a;
+      --art-sun-glow: rgba(242,166,90,0.35);
+      --art-mountain-back: #d8cfc2;
+      --art-mountain-mid: #c7b9a7;
+      --art-mountain-front: #b39f8a;
+      --art-mist: #f4efe8;
     }
 
     [data-theme="dark"] {
       --bg: #111217;
+      --bg-top: #181a22;
+      --bg-glow: rgba(222, 117, 91, 0.08);
       --surface: #181a22;
       --surface-2: #20232d;
       --surface-hover: #262a36;
@@ -59,6 +74,114 @@
       --success-soft: rgba(74, 222, 128, 0.15);
       --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
       --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.42);
+
+      --art-sky-1: #1a1d27;
+      --art-sky-2: #111217;
+      --art-sun: #f0c36a;
+      --art-sun-glow: rgba(240,195,106,0.18);
+      --art-mountain-back: #2a2f3a;
+      --art-mountain-mid: #232834;
+      --art-mountain-front: #1b1f2a;
+      --art-mist: #111217;
+    }
+
+    /* Sunset (golden/orange, warm sunset art) */
+    html[data-color="sunset"] {
+      --bg: #fbf2e6;
+      --bg-top: #fff8ee;
+      --bg-glow: rgba(243, 146, 55, 0.16);
+      --surface: #fffaf3;
+      --surface-2: #fff3e3;
+      --surface-hover: #fdebd4;
+      --border: #f0dcc6;
+      --border-strong: #e3c39e;
+      --rule-line: rgba(217, 119, 52, 0.16);
+      --text: #2a1f16;
+      --text-muted: #7a5a3f;
+      --text-subtle: #a07e64;
+      --accent: #d96c2c;
+      --accent-hover: #c45a1c;
+      --accent-soft: #fde7d6;
+      --accent-text: #b54f14;
+      --star: #f59e0b;
+      --star-soft: #fef3c7;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+
+      --art-sky-1: #ffe9c7;
+      --art-sky-2: #f7b36a;
+      --art-sun: #ffcc66;
+      --art-sun-glow: rgba(255, 190, 92, 0.7);
+      --art-mountain-back: #e6b88a;
+      --art-mountain-mid: #d08a5a;
+      --art-mountain-front: #8a4a32;
+      --art-mist: #fbf2e6;
+    }
+
+    /* Forest (green, green mountain painting) */
+    html[data-color="forest"] {
+      --bg: #eef5ef;
+      --bg-top: #f6fbf6;
+      --bg-glow: rgba(74, 140, 96, 0.12);
+      --surface: #f9fcf9;
+      --surface-2: #f0f7f1;
+      --surface-hover: #e6f1e8;
+      --border: #d6e5d8;
+      --border-strong: #b9d1bd;
+      --rule-line: rgba(63, 122, 82, 0.16);
+      --text: #1d2a21;
+      --text-muted: #556b5b;
+      --text-subtle: #7c9483;
+      --accent: #3f8a5a;
+      --accent-hover: #32734a;
+      --accent-soft: #e3f1e7;
+      --accent-text: #2f6e48;
+      --star: #d4a017;
+      --star-soft: #fbf3d0;
+      --success: #2f855a;
+      --success-soft: #dcfce7;
+
+      --art-sky-1: #eaf6ea;
+      --art-sky-2: #cfe6d2;
+      --art-sun: #f2e6a6;
+      --art-sun-glow: rgba(242, 230, 166, 0.45);
+      --art-mountain-back: #b7cfbb;
+      --art-mountain-mid: #7fa88a;
+      --art-mountain-front: #4f7a5a;
+      --art-mist: #eef5ef;
+    }
+
+    /* Moonlight (blue, moon & soft light) */
+    html[data-color="moon"] {
+      --bg: #eef3f9;
+      --bg-top: #f6f9fc;
+      --bg-glow: rgba(90, 130, 190, 0.14);
+      --surface: #f8fbff;
+      --surface-2: #f0f5fb;
+      --surface-hover: #e6eef8;
+      --border: #d6e2f0;
+      --border-strong: #b9cbe2;
+      --rule-line: rgba(80, 120, 180, 0.16);
+      --text: #1e2633;
+      --text-muted: #5a6a80;
+      --text-subtle: #8292a8;
+      --accent: #4f7fc0;
+      --accent-hover: #3f6aa8;
+      --accent-soft: #e3ecf8;
+      --accent-text: #3e6aa8;
+      --star: #f4c76b;
+      --star-soft: #fbf1d6;
+      --success: #3a8f7a;
+      --success-soft: #dcfce7;
+
+      --art-sky-1: #dbeafc;
+      --art-sky-2: #7fa6d8;
+      --art-sun: #f4f1d6;
+      --art-sun-glow: rgba(244, 241, 214, 0.75);
+      --art-mountain-back: #8fa7c9;
+      --art-mountain-mid: #5f7ea8;
+      --art-mountain-front: #344f78;
+      --art-mist: #eef3f9;
     }
 
     [data-font="sans"] {
@@ -79,6 +202,8 @@
       line-height: 1.5;
       font-size: 14px;
       padding-bottom: 40px;
+      min-height: 100vh;
+      position: relative;
     }
 
     button, input, textarea {
@@ -208,6 +333,7 @@
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 14px;
+      padding-top: 6px;
     }
 
     .brand {
@@ -802,15 +928,17 @@
 
     .content-input {
       width: 100%;
-      min-height: 240px;
+      min-height: 260px;
       border: none;
       background-color: transparent;
       font-family: var(--entry-font);
-      font-size: 15.5px;
+      font-size: 16px;
       line-height: 30px;
       outline: none;
-      resize: vertical;
+      resize: none;
+      overflow-y: hidden;
       display: block;
+      -webkit-overflow-scrolling: touch;
     }
 
     .content-input.lined {
@@ -925,16 +1053,156 @@
       white-space: nowrap;
     }
 
+    /* Full wallpaper background (follows selected color theme) */
+    .app { position: relative; z-index: 1; }
+    .theme-wallpaper {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: linear-gradient(180deg, var(--art-sky-1) 0%, var(--art-sky-2) 45%, var(--bg) 100%);
+    }
+    .tw-mountains {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      width: 100%;
+      height: 52vh;
+      min-height: 260px;
+      display: block;
+    }
+    .tw-back path { fill: var(--art-mountain-back); }
+    .tw-mid path { fill: var(--art-mountain-mid); }
+    .tw-front path { fill: var(--art-mountain-front); }
+    .tw-sun {
+      position: absolute;
+      width: 92px; height: 92px;
+      border-radius: 50%;
+      right: 12%; top: 9%;
+      background: radial-gradient(circle at 35% 35%, #fff8d6 0%, var(--art-sun) 55%, rgba(255,255,255,0) 72%);
+      box-shadow: 0 0 0 16px var(--art-sun-glow), 0 0 70px 20px var(--art-sun-glow);
+      opacity: 0.95;
+    }
+    .tw-moon {
+      position: absolute;
+      width: 68px; height: 68px;
+      border-radius: 50%;
+      right: 14%; top: 10%;
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #f4f1d6 60%, #e7e2bf 100%);
+      box-shadow: 0 0 0 12px rgba(244,241,214,0.16), 0 0 48px 12px rgba(200,220,255,0.28);
+      display: none;
+    }
+    .tw-moon::after {
+      content: "";
+      position: absolute;
+      width: 54px; height: 54px;
+      border-radius: 50%;
+      right: -13px; top: -6px;
+      background: var(--art-sky-2);
+      opacity: 0.96;
+    }
+    .tw-stars {
+      position: absolute; inset: 0;
+      display: none;
+      background-image:
+        radial-gradient(2px 2px at 12% 18%, rgba(255,255,255,0.95) 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 28% 12%, rgba(255,255,255,0.85) 50%, transparent 51%),
+        radial-gradient(2px 2px at 42% 22%, rgba(255,255,255,0.75) 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 68% 10%, rgba(255,255,255,0.9) 50%, transparent 51%),
+        radial-gradient(2px 2px at 78% 20%, rgba(255,255,255,0.8) 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 88% 12%, rgba(255,255,255,0.85) 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 55% 8%, rgba(255,255,255,0.75) 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 18% 32%, rgba(255,255,255,0.65) 50%, transparent 51%),
+        radial-gradient(2px 2px at 62% 28%, rgba(255,255,255,0.7) 50%, transparent 51%);
+      opacity: 0.95;
+    }
+    html[data-color="moon"] .tw-sun { display: none; }
+    html[data-color="moon"] .tw-moon,
+    html[data-color="moon"] .tw-stars { display: block; }
+    html[data-color="forest"] .tw-sun {
+      top: 8%;
+      background: radial-gradient(circle at 35% 35%, #fffde8 0%, #f2e6a6 60%, rgba(255,255,255,0) 72%);
+      box-shadow: 0 0 0 12px rgba(242,230,166,0.28), 0 0 44px 10px rgba(242,230,166,0.22);
+    }
+    html[data-color="sunset"] .tw-sun { top: 11%; right: 16%; }
+
+    /* Welcome card */
+    .welcome-card {
+      background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .welcome-top { display: flex; gap: 12px; align-items: flex-start; }
+    .welcome-icon {
+      width: 38px; height: 38px; border-radius: 12px; background: var(--accent-soft);
+      display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+    }
+    .welcome-main { flex: 1; min-width: 0; }
+    .welcome-title { font-family: var(--font-serif); font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .welcome-poem { font-family: var(--font-serif); font-size: 14px; line-height: 1.6; color: var(--text-muted); margin-bottom: 8px; font-style: italic; }
+    .welcome-poem-soft { color: var(--text-subtle); }
+    .welcome-note {
+      font-size: 12.5px; color: var(--text-muted); line-height: 1.5; display: flex; gap: 6px; align-items: flex-start;
+      background: var(--bg-glow); padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border);
+    }
+    .welcome-lock { flex-shrink: 0; line-height: 1.4; }
+    .welcome-close {
+      width: 30px; height: 30px; border-radius: 8px; color: var(--text-subtle);
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px; border: 1px solid transparent;
+    }
+    .welcome-close:hover { background: var(--surface-hover); color: var(--text); border-color: var(--border); }
+
+    /* Theme picker */
+    .theme-picker {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 12px 14px; margin-bottom: 12px; box-shadow: var(--shadow-sm);
+    }
+    .theme-picker-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .theme-picker-hint { font-size: 11.5px; color: var(--text-subtle); }
+    .theme-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .theme-option {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 10px;
+      border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); text-align: left; min-width: 0;
+    }
+    .theme-option:hover { background: var(--surface-hover); }
+    .theme-option.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); background: var(--surface); }
+    .theme-swatch { width: 100%; height: 34px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.06); display: block; margin-bottom: 2px; position: relative; overflow: hidden; }
+    .swatch-sunset { background: linear-gradient(135deg, #ffe0a8 0%, #f6a05a 50%, #d96c2c 100%); }
+    .swatch-forest { background: linear-gradient(135deg, #dcefdc 0%, #8fbe96 50%, #4f7a5a 100%); }
+    .swatch-moon { background: linear-gradient(135deg, #dbe9f8 0%, #9fb7da 50%, #5a78a8 100%); }
+    .swatch-moon::after { content: ""; position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #f6f1d2; top: 6px; right: 10px; box-shadow: 0 0 8px rgba(246,241,210,0.8); }
+    .theme-option-name { font-size: 12.5px; font-weight: 700; color: var(--text); }
+    .theme-option-desc { font-size: 10.5px; color: var(--text-subtle); line-height: 1.3; }
+
     @media (max-width: 460px) {
       .entry-card { padding: 11px; gap: 10px; }
       .entry-date-col { width: 42px; padding-right: 8px; }
       .entry-day { font-size: 20px; }
       .notebook-page { padding: 14px 12px 12px; }
-      .content-input { min-height: 200px; }
+      .content-input { min-height: 220px; font-size: 16px; }
+      .theme-art-svg { height: 42vh; min-height: 220px; }
+      .theme-art-sun { width: 68px; height: 68px; right: 10%; top: 8%; }
+      .theme-art-moon { width: 54px; height: 54px; right: 12%; top: 8%; }
+      .theme-options { gap: 6px; }
+      .theme-option { padding: 8px; }
+      .theme-option-desc { display: none; }
     }
   </style>
 </head>
 <body>
+  <div class="theme-wallpaper" id="theme-wallpaper" aria-hidden="true">
+    <div class="tw-sun"></div>
+    <div class="tw-moon"></div>
+    <div class="tw-stars"></div>
+    <svg class="tw-mountains" viewBox="0 0 1200 320" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <g class="tw-back"><path d="M0 320 L0 170 L80 130 L160 165 L260 90 L360 150 L470 78 L590 145 L700 92 L820 150 L940 88 L1060 145 L1200 110 L1200 320 Z"/></g>
+      <g class="tw-mid"><path d="M0 320 L0 220 L70 195 L150 225 L260 145 L360 210 L470 140 L590 205 L700 135 L820 200 L940 145 L1060 205 L1140 175 L1200 195 L1200 320 Z"/></g>
+      <g class="tw-front"><path d="M0 320 L0 265 L90 250 L180 272 L280 235 L390 268 L500 228 L620 268 L740 232 L860 262 L980 238 L1100 266 L1200 248 L1200 320 Z"/></g>
+    </svg>
+  </div>
   <div class="app">
 
     <!-- ============ HOME VIEW ============ -->
@@ -948,7 +1216,7 @@
             </svg>
           </div>
           <div class="brand-text">
-            <h1>Daybook <span style="font-size:11px;font-weight:700;color:var(--accent-text);background:var(--accent-soft);padding:2px 7px;border-radius:99px;vertical-align:middle;margin-left:4px;">v1.1.2</span></h1>
+            <h1>Daybook <span style="font-size:11px;font-weight:700;color:var(--accent-text);background:var(--accent-soft);padding:2px 7px;border-radius:99px;vertical-align:middle;margin-left:4px;">v1.1.3</span></h1>
             <p id="today-subtitle"></p>
           </div>
         </div>
@@ -967,11 +1235,47 @@
 
       <section class="stats-row" id="stats-row"></section>
 
+      <section class="welcome-card" id="welcome-card">
+        <div class="welcome-top">
+          <div class="welcome-icon" aria-hidden="true">💌</div>
+          <div class="welcome-main">
+            <div class="welcome-title">Thank you for being here</div>
+            <p class="welcome-poem">A quiet page, a honest line,<br><span class="welcome-poem-soft">a little world that's yours, and only yours.</span></p>
+            <p class="welcome-note"><span class="welcome-lock" aria-hidden="true">🔒</span> Your notes stay private on this device. No one can sneak a peek into your diary.</p>
+          </div>
+          <button class="welcome-close" id="btn-dismiss-welcome" aria-label="Dismiss welcome note" type="button">✕</button>
+        </div>
+      </section>
+
+      <section class="theme-picker" id="theme-picker">
+        <div class="theme-picker-head">
+          <span class="section-label" style="margin:0;">Color theme</span>
+          <span class="theme-picker-hint">Pick a mood for your diary</span>
+        </div>
+        <div class="theme-options" id="theme-options">
+          <button class="theme-option" data-theme-choice="sunset" type="button">
+            <span class="theme-swatch swatch-sunset"></span>
+            <span class="theme-option-name">Sunset</span>
+            <span class="theme-option-desc">Warm & golden</span>
+          </button>
+          <button class="theme-option" data-theme-choice="forest" type="button">
+            <span class="theme-swatch swatch-forest"></span>
+            <span class="theme-option-name">Forest</span>
+            <span class="theme-option-desc">Green mountains</span>
+          </button>
+          <button class="theme-option" data-theme-choice="moon" type="button">
+            <span class="theme-swatch swatch-moon"></span>
+            <span class="theme-option-name">Moonlight</span>
+            <span class="theme-option-desc">Calm & blue</span>
+          </button>
+        </div>
+      </section>
+
       <section class="update-banner" id="update-banner" style="display:flex;gap:10px;align-items:flex-start;background:var(--accent-soft);border:1px solid rgba(184,80,56,0.22);border-radius:var(--radius-md);padding:11px 12px;margin-bottom:12px;">
         <div style="font-size:18px;line-height:1;flex-shrink:0;margin-top:1px;">✨</div>
         <div style="min-width:0;flex:1;">
-          <div style="font-size:13px;font-weight:700;color:var(--accent-text);margin-bottom:2px;">What's new in v1.1.2</div>
-          <div style="font-size:12.5px;color:var(--text-muted);line-height:1.45;">Updates now install over the old version (no uninstall needed), plus the launch icon flash fix and clean book icon. You're on the latest version.</div>
+          <div style="font-size:13px;font-weight:700;color:var(--accent-text);margin-bottom:2px;">What's new in v1.1.3</div>
+          <div style="font-size:12.5px;color:var(--text-muted);line-height:1.45;">3 beautiful color themes (Sunset, Forest, Moonlight), a warmer welcome, and smoother writing for long diary entries.</div>
         </div>
         <button id="btn-dismiss-update" aria-label="Dismiss update notice" style="width:28px;height:28px;border-radius:8px;color:var(--text-subtle);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;">✕</button>
       </section>
@@ -1158,8 +1462,15 @@
       }
 
       function countWords(text) {
-        const clean = (text || "").trim();
-        return clean ? clean.split(/\s+/).length : 0;
+        const s = (text || "").trim();
+        if (!s) return 0;
+        let n = 0, inWord = false;
+        for (let i = 0; i < s.length; i++) {
+          const ws = s.charCodeAt(i) <= 32;
+          if (!ws && !inWord) { n++; inWord = true; }
+          else if (ws) inWord = false;
+        }
+        return n;
       }
 
       function escapeHtml(str) {
@@ -1237,12 +1548,23 @@
       }
 
       // --- Prefs ---
+      const COLOR_KEY = "daybook_color_theme_v1";
+      const VALID_COLORS = ["sunset", "forest", "moon"];
+
+      let colorTheme = (() => {
+        try {
+          const s = localStorage.getItem(COLOR_KEY);
+          if (VALID_COLORS.includes(s)) return s;
+        } catch {}
+        return "sunset";
+      })();
+
       let theme = (() => {
         try {
           const s = localStorage.getItem(THEME_KEY);
           if (s === "light" || s === "dark") return s;
         } catch {}
-        return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        return "light";
       })();
 
       let fontStyle = (() => {
@@ -1253,6 +1575,27 @@
         try { return localStorage.getItem(LINES_KEY) !== "false"; } catch { return true; }
       })();
 
+      function applyColorTheme(name) {
+        colorTheme = VALID_COLORS.includes(name) ? name : "sunset";
+        document.documentElement.setAttribute("data-color", colorTheme);
+        // Make sure the colorful background shows when a theme is chosen
+        if (theme === "dark") {
+          theme = "light";
+          document.documentElement.setAttribute("data-theme", "light");
+          try { localStorage.setItem(THEME_KEY, "light"); } catch {}
+          document.getElementById("btn-theme").innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+        }
+        try { localStorage.setItem(COLOR_KEY, colorTheme); } catch {}
+        document.querySelectorAll(".theme-option").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.themeChoice === colorTheme);
+        });
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) {
+          const colors = { sunset: "#fbf2e6", forest: "#eef5ef", moon: "#eef3f9" };
+          meta.setAttribute("content", (colors[colorTheme] || "#f4efe8"));
+        }
+      }
+
       function applyTheme(t) {
         theme = t;
         document.documentElement.setAttribute("data-theme", t);
@@ -1260,6 +1603,7 @@
         document.getElementById("btn-theme").innerHTML = t === "dark"
           ? `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`
           : `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+        applyColorTheme(colorTheme);
       }
 
       function applyFont(f) {
@@ -1583,8 +1927,18 @@
       }
 
       function autoResizeTextarea() {
-        edContent.style.height = "auto";
-        edContent.style.height = Math.max(240, edContent.scrollHeight) + "px";
+        // Grow-only while typing to avoid scroll jumps on long entries.
+        const minH = 260;
+        const current = edContent.offsetHeight || minH;
+        const needed = edContent.scrollHeight;
+        if (needed > current + 2) {
+          edContent.style.height = needed + "px";
+        } else if (needed < current - 60) {
+          edContent.style.height = "auto";
+          edContent.style.height = Math.max(minH, edContent.scrollHeight) + "px";
+        } else if (current < minH) {
+          edContent.style.height = minH + "px";
+        }
       }
 
       function updateEditorCounts() {
@@ -1652,7 +2006,7 @@
         edStatus.textContent = "Saving...";
         edStatus.classList.remove("saved");
         clearTimeout(autoSaveTimer);
-        autoSaveTimer = setTimeout(persistEditorNow, 350);
+        autoSaveTimer = setTimeout(persistEditorNow, 700);
       }
 
       function openEditor({ id = null, defaultDate = offsetDateKey(0) } = {}) {
@@ -1674,8 +2028,11 @@
         updateEditorDateHeading();
         updateEditorCounts();
         showPage("editor");
-        // Size textarea after becoming visible
-        requestAnimationFrame(autoResizeTextarea);
+        // Size textarea after becoming visible (reset once, then grow)
+        requestAnimationFrame(() => {
+          edContent.style.height = "auto";
+          edContent.style.height = Math.max(260, edContent.scrollHeight) + "px";
+        });
       }
 
       function closeEditor() {
@@ -1772,9 +2129,17 @@
         renderEditorMoods();
         scheduleEditorSave();
       });
-      [edDate, edTitle, edContent, edTags].forEach(el => {
-        el.addEventListener("input", scheduleEditorSave);
-        el.addEventListener("change", scheduleEditorSave);
+      // Save on input (debounced). For long writing, keep per-keystroke work light.
+      edTitle.addEventListener("input", scheduleEditorSave);
+      edTags.addEventListener("input", scheduleEditorSave);
+      edDate.addEventListener("change", scheduleEditorSave);
+      edContent.addEventListener("input", () => {
+        updateEditorCounts();
+        autoResizeTextarea();
+        edStatus.textContent = "Saving...";
+        edStatus.classList.remove("saved");
+        clearTimeout(autoSaveTimer);
+        autoSaveTimer = setTimeout(persistEditorNow, 800);
       });
 
       // Backup events
@@ -1927,8 +2292,21 @@
         }
       });
 
+      // Welcome note (first install / until dismissed)
+      const WELCOME_KEY = "daybook_welcome_seen_v1";
+      const welcomeCard = document.getElementById("welcome-card");
+      function initWelcome() {
+        let seen = false;
+        try { seen = localStorage.getItem(WELCOME_KEY) === "1"; } catch {}
+        welcomeCard.style.display = seen ? "none" : "block";
+      }
+      document.getElementById("btn-dismiss-welcome").addEventListener("click", () => {
+        try { localStorage.setItem(WELCOME_KEY, "1"); } catch {}
+        welcomeCard.style.display = "none";
+      });
+
       // Update banner
-      const UPDATE_KEY = "daybook_seen_update_v1_1_2";
+      const UPDATE_KEY = "daybook_seen_update_v1_1_3";
       const updateBanner = document.getElementById("update-banner");
       function initUpdateBanner() {
         let seen = false;
@@ -1940,10 +2318,20 @@
         updateBanner.style.display = "none";
       });
 
+      // Theme picker
+      document.getElementById("theme-options").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-theme-choice]");
+        if (!btn) return;
+        applyColorTheme(btn.dataset.themeChoice);
+        showToast(btn.dataset.themeChoice === "sunset" ? "Sunset theme on" : btn.dataset.themeChoice === "forest" ? "Forest theme on" : "Moonlight theme on");
+      });
+
       // Init
       applyTheme(theme);
+      applyColorTheme(colorTheme);
       applyFont(fontStyle);
       applyLines(linedPaper);
+      initWelcome();
       initUpdateBanner();
       renderHome();
     })();
